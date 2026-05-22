@@ -1,0 +1,88 @@
+{% extends 'web/base.html'%} 
+
+{% block title %} My Wallet {% endblock title %} 
+
+{% block style %}
+<style>
+    .balance-box{
+        background: linear-gradient(135deg, #667eea, 0%, #764ba2 100%);
+        color: white;
+        padding: 30px;
+        border-radius: 8px;
+        text-align: center;
+        margin: 20px 0;
+    }
+
+    .balance-amount{
+        font-size: 48px;
+        font-weight: bold;
+        margin: 10px 0;
+    }
+
+    .transaction-table{
+        width: 100%;
+        margin-top: 30px;
+        border-collapse: collapse;
+    }
+    .transaction-table th, 
+    .transaction-table td{
+        padding: 12px;
+        text-align: left;
+        border-bottom: 1px solid #ddd;
+    }
+    .transaction-table th{
+        background-color: #f5f5f5;
+    }
+</style>
+{% endblock style %}
+
+{%block content %}
+
+    <h1>My Wallet</h1>
+    <div class="balance-box">
+        <h2>Current Balance</h2>
+        <div class="balance-amount">฿{{balance}}</div>
+        <a href="/topup" style="background: white; color: #667eea; padding: 8px 16px; border-radius: 4px; text-decoration: none; font-weight: bold;">+ Add Money</a>
+    </div>
+
+    <!-- Transaction History -->
+     <h3>Transaction History</h3>
+     
+     {% if transactions|length == 0 %}
+     <p>No transaction yet</p>
+     
+     {% else %}
+     <table class="transaction-table">
+        <thead>
+            <tr>
+                <th>Type</th>
+                <th>Amount</th>
+                <th>Description</th>
+                <th>Date</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for trans in transactions %}
+            <tr>
+                <td>
+                    {% if trans.type == 'TOPUP' %}
+                    <span style="color: green;">➕ {{trans.type}}</span>
+
+                    {% elif trans.type == 'PURCHASE' %}
+                    <span style="color: red;">➖ {{trans.type}}</span>
+
+                    {% else %}
+                    <span>{{trans.type}}</span>
+
+                    {% endif %}
+                </td>
+                <td>฿{{trans.amount}}</td>
+                <td>{{trans.description}}</td>
+                <td>{{trans.createAt}}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+     </table>
+     {% endif %}
+
+{% endblock content %}

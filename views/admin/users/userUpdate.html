@@ -1,0 +1,32 @@
+{% extends 'admin/base.html'%} 
+
+
+{% block title %} CREATE USERS {% endblock title%} 
+
+
+{% block content %}
+<h1>User | UPDATE</h1>
+
+{% if error %}
+<h3>Error: {{error}}</h3>
+{% endif %}
+<form
+  action=""
+  method="post"
+  style="display: flex; flex-direction: column; gap: 16px"
+>
+<img src="/uploads/avatars/256x256/{{thisUser.avatar}}" alt="avatar...." style= "border-radius: 50%; border-color: black;">
+  <div>
+    <label for="username">Username:</label>
+    <input type="text" name="username" disabled value="{{thisUser.username}}" />
+  </div>
+  <div>
+    <label for="name">Name:</label>
+    <input type="text" name="name" id="nameInput" disabled value="{{thisUser.name}}"/>
+  </div>
+
+  <div>
+    <button>Create User</button>
+  </div>
+</form>
+{% endblock content %}

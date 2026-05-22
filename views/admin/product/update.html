@@ -1,0 +1,87 @@
+{% extends 'admin/base.html' %}
+{% block title %} Update Product {% endblock title %}
+{% block content %}
+<h1>Product | Update</h1>
+{% if error %}
+<p style="color: red;">Error: {{ error }}</p>
+{% endif %}
+<form
+  action="/admin/products/{{ product.id }}/update"
+  method="POST"
+  enctype="multipart/form-data"
+  style="display: flex; flex-direction: column; gap: 16px; max-width: 480px;"
+>
+  <div>
+    <label>รูปปัจจุบัน:</label><br>
+    {% if product.image %}
+    <img
+      src="/uploads/products/{{ product.image }}"
+      alt="{{ product.name }}"
+      width="120"
+      style="border-radius: 8px; margin-top: 8px;"
+    />
+    {% else %}
+    <p>ยังไม่มีรูป</p>
+    {% endif %}
+  </div>
+  <div>
+    <label for="name">ชื่อสินค้า:</label>
+    <input
+      type="text"
+      name="name"
+      id="name"
+      required
+      value="{{ product.name }}"
+    />
+  </div>
+  <div>
+    <label for="description">รายละเอียด:</label>
+    <textarea name="description" id="description" rows="4">{{ product.description or '' }}</textarea>
+  </div>
+  <div>
+    <label for="price">ราคา (฿):</label>
+    <input
+      type="number"
+      name="price"
+      id="price"
+      min="0"
+      step="0.01"
+      required
+      value="{{ product.price }}"
+    />
+  </div>
+  <div>
+    <label for="stock">จำนวนในสต็อก:</label>
+    <input
+      type="number"
+      name="stock"
+      id="stock"
+      min="0"
+      required
+      value="{{ product.stock }}"
+    />
+  </div>
+  <div>
+    <label for="categoryId">หมวดหมู่:</label>
+    <select name="categoryId" id="categoryId" required>
+      {% for cat in categories %}
+      <option
+        value="{{ cat.id }}"
+        {% if product.categoryId == cat.id %}selected{% endif %}
+      >
+        {{ cat.name }}
+      </option>
+      {% endfor %}
+    </select>
+  </div>
+  <div>
+    <label for="image">เปลี่ยนรูป (ไม่บังคับ):</label>
+    <input type="file" name="image" id="image" accept="image/*" />
+    <small>ไม่เลือกไฟล์ = ใช้รูปเดิม</small>
+  </div>
+  <div style="display: flex; gap: 12px;">
+    <button type="submit">Save Changes</button>
+    <a href="/admin/products">กลับรายการ</a>
+  </div>
+</form>
+{% endblock content %}

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}{% endblock title %} | Ecommerce</title>
+    {% block style %}{% endblock style%}
+</head>
+<body>
+    <nav>
+        {% if user %}
+        Welcome, 
+        <img src="/uploads/avatars/32x32/{{user.avatar}}" alt="" style="border-radius: 50%; ">
+        <a href="/users/me"> {{user.name}} {{user.username}}</a> 
+        <form action="/auth/logout" method="post" style="display: inline;">
+            <button type="submit">logout</button>
+        </form>
+        {% else %}
+            <form action="/auth/login" method="get" style="display: inline;">
+                <input type="hidden" name="next" value="{{currenPath}}">
+                <button type="submit">login</button>
+            </form>
+            <form action="/auth/register" method="get" style="display: inline;">
+                <button type="submit" >register</button>
+            </form>
+        {% endif %}
+    </nav>
+
+    <hr>
+    <nav style="display: flex; gap: 16px;">
+        <a href="/">Home</a>
+        <a href="/topup">Topup</a>
+        <a href="/wallet">Wallet</a>
+        <a href="/products"> Products</a>
+        <a href="/cart">Carts</a>
+        {% if user.isAdmin %}
+        <a href="/admin">Admin Dashboard</a>
+        {% endif %}
+    </nav>
+    <hr>
+
+    
+    <div style="margin: 16px 0;">
+        <!-- <h2>Flash Message</h2> -->
+        {% for key, msg in flash_msg %}
+        <li>{{key}}: {{msg}}</li>
+        {% endfor %}
+    </div>
+    <main>
+        {% block content %}
+        {% endblock content %}
+    </main>
+</body>
+</html>

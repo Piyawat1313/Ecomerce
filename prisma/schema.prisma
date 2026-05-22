@@ -1,0 +1,224 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+
+
+enum TopupStatus{
+  PENDING
+  APPROVED
+  REJECT
+}
+
+model User{
+  id String @id @default(uuid()) //primary key
+  username String @unique
+
+  name String
+  avatar String?
+
+  wallet Float  @default(0)
+  //link model Transaction
+  transactions Transaction[]
+
+  // link Order
+  orders  Order[]
+
+  isAdmin Boolean @default(false)
+  isDeleted Boolean @default(false)
+
+  cart  Cart?
+
+  creteAt DateTime @default(now())
+  updateAt DateTime @updatedAt
+
+  //TODO: link BasicAuth
+  basicAuth BasicAuth?
+  @@map("users")
+
+  topup Topup[]
+}
+
+model BasicAuth{
+  id String @id @default(uuid()) //primary key
+  passwordHash String @map("password_hash")
+
+  userId String @unique @map("user_id")
+  //link model User
+  user User @relation(fields: [userId], references: [id],onDelete: Cascade)
+  @@map("basic_auth")
+}
+
+model Topup{
+  id String @id @default(uuid())
+  
+  ownerId String
+  ownner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  status  TopupStatus @default(PENDING)
+  price Float
+  image String
+
+  createAt DateTime @default(now())
+  updateAt DateTime @updatedAt
+}
+
+
+// Model บันทึกประวัติการทำธุรกรรม
+model Transaction{
+  id  String @id @default(uuid())
+
+  userId   String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  type String
+  amount Float
+  description String?
+
+  createAt  DateTime @default(now())
+
+  @@map("transactions")
+}
+
+
+// model หมวดหมู่สินค้า
+model Category{
+  id String @id @default(uuid())
+  name  String @unique
+  description String?
+
+  products Product[]
+
+  createAt DateTime @default(now())
+  updateAt DateTime @updatedAt
+
+  @@map("categories")
+}
+
+
+// model สินค้าที่จะขาย
+model Product{
+  id  String @id @default(uuid())
+
+  name  String
+  description String?
+  price  Float
+  image String?
+  stock  Int @default(0)
+
+  categoryId  String
+  category  Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  cartItems  CartItem[]
+
+  createAt DateTime @default(now())
+  updateAt DateTime  @updatedAt
+
+  @@map("products")
+}
+
+
+// เก็บข้อมูลตะกร้า
+model Cart{
+  id  String @id @default(uuid())
+  userId  String  @unique @map("user_id")
+  user  User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  items CartItem[]
+
+  createAt  DateTime  @default(now())
+  updateAt  DateTime  @updatedAt
+
+  @@map("carts")
+}
+
+
+// เก็บตะกร้าสินค้า
+model CartItem{
+  id  String  @id  @default(uuid())
+  cartId  String  @map("cart_id")
+  cart  Cart  @relation(fields: [cartId], references: [id], onDelete: Cascade)
+
+  productId  String  @map("product_id")
+  product Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  quantity Int
+  price  Float
+
+  createAt  DateTime  @default(now())
+  updateAt  DateTime  @updatedAt
+
+  @@unique([cartId, productId])
+  @@map("cart_items")
+}
+
+
+enum OrderStatus{
+  PENDING
+  PAID
+  CANCELLED
+}
+
+model Order{
+
+  id  String  @id  @default(uuid())
+  userId  String  @map("user_id")
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  status  OrderStatus  @default(PENDING)
+  total  Float
+
+  items  OrderItem[]
+
+  //link shipment
+  shipment  Shipment?
+
+  createAt  DateTime   @default(now())
+  updateAt   DateTime  @updatedAt
+
+  @@map("orders")
+
+}
+
+model OrderItem{
+  id   String  @id  @default(uuid())
+  orderId    String   @map("order_id")
+  order   Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  productId  String  @map("product_id")
+  productName  String  @map("product_name")   //snapshot ชื่อตอนสั่ง
+  price  Float    //snapshot ราคาตอนสั่ง
+  quantity  Int
+
+  @@map("order_items")
+
+}
+
+
+enum ShipmentStatus{
+  PREPARING
+  SHIPPED
+  DELIVERD
+}
+
+model Shipment{
+  id   String  @id @default(uuid())
+  orderId  String  @unique  @map("order_id")
+  order    Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  status  ShipmentStatus  @default(PREPARING)
+  trackingNumber  String?
+
+  createAt  DateTime   @default(now())
+  updateAt   DateTime  @updatedAt
+
+  @@map("shipments")
+}
+
+
+

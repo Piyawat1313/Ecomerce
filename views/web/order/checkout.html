@@ -1,0 +1,41 @@
+{% extends 'web/base.html'%}
+
+{% block title %} Checkout {% endblock title %}
+
+{% block content %}
+
+
+<h1>Checkout</h1>
+
+<p>ยอดเงินในกระเป๋า: ฿{{ balance }}</p>
+<p>ยอดที่ต้องจ่าย: ฿{{ total }}</p>
+
+<table>
+    <thead>
+        <tr>
+            <th>สินค้า</th>
+            <th>ราคา</th>
+            <th>จำนวน</th>
+            <th>รวม</th>
+        </tr>
+    </thead>
+    <tbody>
+        {%  for item in cart.items %}
+        <tr>
+            <td>{{item.product.name}}</td>
+            <td>{{item.price}}</td>
+            <td>{{item.quantity}}</td>
+            <td>{{(item.price * item.quantity).toFixed(2) }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+
+<form action="/order/checkout" method="POST">
+    <button type="submit">Confirm Payment</button>
+</form>
+
+<a href="/cart">← กลับตะกร้า</a>
+
+{% endblock content %}

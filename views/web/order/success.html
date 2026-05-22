@@ -1,0 +1,32 @@
+{% extends 'web/base.html'%}
+
+{% block title %} Success {% endblock title %}
+
+{% block content %}
+
+<h1>สั่งซื้อสำเร็จ</h1>
+<p>Order ID: {{ order.id }}</p>
+<p>Status: {{ order.status }}</p>
+<p>Total: ฿{{ order.total }}</p>
+
+<h3>รายการ</h3>
+<ul>
+    {% for item in order.items %}
+    <li>{{ item.productName }} x {{ item.quantity }} = ฿{{ (item.price * item.quantity).toFixed(2) }}</li>
+    {% endfor %}
+</ul>
+
+<h3>การจัดส่ง</h3>
+    {% if order.shipment %}
+        <p>สถานะ: {{ order.shipment.status }}</p>
+        {% if order.shipment.trackingNumber %}
+            <p>เลขพัสดุ: {{ order.shipment.trackingNumber }}</p>
+        {% endif %}
+    {% else %}
+        <p>ยังไม่มีข้อมูลจัดส่ง</p>
+    {% endif %}
+
+<a href="/products">ซื้อต่อ</a>
+<a href="/order">ดูออเดอร์ทั้งหมด</a>
+
+{% endblock content %}

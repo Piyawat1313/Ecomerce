@@ -1,0 +1,43 @@
+{% extends 'admin/base.html'%}
+
+{% block title %} Manage Product {% endblock title %}
+
+
+{% block content %}
+<h1>Manage Products</h1>
+<a href="/admin/products/create">+ New Product</a>
+
+<table>
+    <tr>
+        <th>รูป</th>
+        <th>ชื่อ</th>
+        <th>ราคา</th>
+        <th>stock</th>
+        <th>หมวด</th>
+        <th>จัดการ</th>
+    </tr>
+    {% for p in products %}
+    <tr>
+        <td>
+            {% if p.image %}
+            <img src="/uploads/products/{{p.image}}" width="60">
+            {% endif %}
+        </td>
+
+        <td>{{p.name}}</td>
+        <td>{{p.price}}</td>
+        <td>{{p.stock}}</td>
+        <td>{{p.category.name}}</td>
+
+        <td>
+            <a href="/admin/products/{{p.id}}/update">Edit</a>
+            <form action="/admin/products/{{ p.id }}/delete" method="POST" style="display: inline;">
+                <button type="submit" onclick="return confirm('ลบสินค้าตัวนี้หรือไม่ ?')">Delete</button>
+            </form>
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+
+
+{% endblock content %}

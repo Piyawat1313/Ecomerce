@@ -1,0 +1,33 @@
+{% extends 'web/base.html'%}
+
+{% block title %} Create Topup {% endblock title %}
+
+
+{% block content %}
+
+<h1>Topup | Create</h1>
+<form action="" method="post" enctype="multipart/form-data">
+    <div>
+        <img src="/public/img/QR-code.jpg" alt="QR-Code Topup" style="width: 300px;">
+    </div>
+    <div>
+        <label for="price">Price:</label>
+        <input type="number" name="price" id="placeInput" min="1" placeholder="price">
+    </div>
+
+    <div>
+        <label for="image">Image:</label>
+        <input type="file" accept="image/jpg,png,pdf" name="image" id="imageInput" placeholder="select image" required>
+    </div>
+
+    <div>
+        <input type="submit" value="Submit">
+    </div>
+</form>
+
+
+
+
+
+<!-- TODO Show table -->
+{% endblock content %}

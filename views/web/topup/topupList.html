@@ -1,0 +1,68 @@
+{% extends 'web/base.html'%}
+
+{% block title %} Topup {% endblock title %}
+
+{% block style %}
+<style>
+    table{
+        margin: 16px 0;
+        width: 100%;
+        border-collapse: collapse;
+    }
+    th,td{
+        border: 1px solid #ccc;
+        padding: 8px;
+        text-align: left;
+    }
+    th{
+        background-color: #f5f5f5;
+    }
+</style>
+{% endblock style%}
+
+{% block content %}
+
+<h1>Topup</h1>
+<a href="/topup/create">+ New Topup Request</a>
+
+<table>
+    <thead>
+        <tr>
+            <th>#</th>
+            <th>Amount</th>
+            <th>Image</th>
+            <th>Status</th>
+            <th>Date</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% if topupList|length == 0 %}
+        <tr>
+            <td colspan="5" style="text-align: center; padding: 20px;">No topup requests yet</td>
+        </tr>
+        {% else %}
+            {% for topup in topupList %}
+            <tr>
+                <td>{{loop.index}}</td>
+                <td>฿{{topup.price}}</td>
+                <td>
+                    <img src="/uploads/topup/{{topup.image}}" alt="topup" width="100" style="border-radius: 4px;">
+                </td>
+                <td>
+                    {% if topup.status == 'PENDING' %}
+                    <span style="color: orange; font-weight: bold;">⏳ Pending</span>
+                    {% elif topup.status == 'APPROVED' %}
+                    <span style="color: green; font-weight: bold;">✓ Approved</span>
+                    {% elif topup.status == 'REJECT' %}
+                    <span style="color: red; font-weight: bold;">✗ Rejected</span>
+                    {% endif %}
+                </td>
+                <td>{{topup.createAt}}</td>
+            </tr>
+            {% endfor%}
+        {% endif %}
+    </tbody>
+</table>
+
+
+{% endblock content %}

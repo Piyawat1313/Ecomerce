@@ -1,0 +1,22 @@
+{% extends 'web/base.html'%}
+
+{% block title %} My Order {% endblock title %}
+
+{% block content %}
+    <h1>ออเดอร์ของฉัน</h1>
+
+    {% if orders | length == 0 %}
+        <p>ยังไม่มีออเดอร์ตอนนี้</p>
+
+    {% else %}
+        {% for order in orders %}
+        <div style="border: 1px solid #ccc; padding: 12px; margin: 8px 0;">
+            <p>Order: {{ order.id }}</p>
+            <p>Total: {{ order.total }}</p>
+            <a href="/order/{{ order.id}}">ดูรายละเอียด</a>
+        </div>
+        {% endfor %}
+    {% endif %}
+
+
+{% endblock content %}

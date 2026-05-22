@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}{% endblock title %} | Back Office</title>
+
+    {% block style %}
+     {% endblock style %}
+</head>
+<body>
+    <nav>
+        Welcome, {{user.username}}, 
+        <form action="/auth/logout" method="post" style="display: inline;">
+            <button type="submit">logout</button>
+        </form>
+    </nav>
+    
+    <hr>
+    <nav style="display: flex; gap: 16px;">
+        <a href="/admin">Dashboard</a>
+        <a href="/admin/users">Users</a>
+        <a href="/admin/topup">Topup Requests</a>
+        <a href="/shipment">Shipments</a>
+        <a href="/admin/products">Manage Product</a>
+        <a href="/">ร้านค้า (ฝั่งลูกค้า)</a>
+    </nav>
+    <hr>
+
+    <main>
+        {% block content %}
+        {% endblock content %}
+    </main>
+</body>
+</html>

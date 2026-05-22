@@ -1,0 +1,82 @@
+{% extends 'admin/base.html' %}
+{% block title %} Create Product {% endblock title %}
+
+{% block content %}
+
+<h1>Product | Create</h1>
+
+{% if error %}
+<p style="color: red;">Error: {{ error }}</p>
+{% endif %}
+<form
+  action="/admin/products/create"
+  method="POST"
+  enctype="multipart/form-data"
+  style="display: flex; flex-direction: column; gap: 16px; max-width: 480px;"
+>
+  <div>
+    <label for="name">ชื่อสินค้า:</label>
+    <input
+      type="text"
+      name="name"
+      id="name"
+      required
+      value="{{ body.name if body else '' }}"
+    />
+  </div>
+  <div>
+    <label for="description">รายละเอียด:</label>
+    <textarea
+      name="description"
+      id="description"
+      rows="4"
+    >{{ body.description if body else '' }}</textarea>
+  </div>
+  <div>
+    <label for="price">ราคา (฿):</label>
+    <input
+      type="number"
+      name="price"
+      id="price"
+      min="0"
+      step="0.01"
+      required
+      value="{{ body.price if body else '' }}"
+    />
+  </div>
+  <div>
+    <label for="stock">จำนวนในสต็อก:</label>
+    <input
+      type="number"
+      name="stock"
+      id="stock"
+      min="0"
+      required
+      value="{{ body.stock if body else '0' }}"
+    />
+  </div>
+  <div>
+    <label for="categoryId">หมวดหมู่:</label>
+    <select name="categoryId" id="categoryId" required>
+      <option value="">-- เลือกหมวดหมู่ --</option>
+      {% for cat in categories %}
+      <option
+        value="{{ cat.id }}"
+        {% if body and body.categoryId == cat.id %}selected{% endif %}
+      >
+        {{ cat.name }}
+      </option>
+      {% endfor %}
+    </select>
+  </div>
+  <div>
+    <label for="image">รูปสินค้า:</label>
+    <input type="file" name="image" id="image" accept="image/*" />
+    <small>ไม่บังคับ — เก็บใน uploads/products/</small>
+  </div>
+  <div style="display: flex; gap: 12px;">
+    <button type="submit">Create Product</button>
+    <a href="/admin/products">ยกเลิก</a>
+  </div>
+</form>
+{% endblock content %}

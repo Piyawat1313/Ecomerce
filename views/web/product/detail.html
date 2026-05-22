@@ -1,0 +1,109 @@
+{% extends 'web/base.html'%}
+
+{% block title %} {{product.name}} {% endblock title %}
+
+{% block style %}
+<style>
+  .product-detail {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+    margin: 20px 0;
+  }
+  
+  .product-image {
+    width: 100%;
+    border-radius: 8px;
+  }
+  
+  .product-info h1 {
+    font-size: 32px;
+    margin-bottom: 20px;
+  }
+  
+  .product-category {
+    color: #666;
+    margin-bottom: 10px;
+  }
+  
+  .product-price {
+    font-size: 36px;
+    color: #28a745;
+    font-weight: bold;
+    margin: 20px 0;
+  }
+  
+  .product-description {
+    color: #555;
+    margin: 20px 0;
+    line-height: 1.6;
+  }
+  
+  .product-stock {
+    margin: 20px 0;
+  }
+  
+  .btn-add-cart {
+    background: #007bff;
+    color: white;
+    padding: 12px 30px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: bold;
+  }
+  
+  .btn-add-cart:hover {
+    background: #0056b3;
+  }
+</style>
+{% endblock style %}
+
+{% block content %}
+
+<a href="/products">← Back to Products</a>
+
+<div class="product-detail">
+    <div>
+        <img src="/uploads/products/{{product.image}}" alt="{{product.name}}" class="product-image" onerror="this.src='/public/img/no-image.png'">
+    </div>
+
+    <div class="product-info">
+        <h1>{{product.name}}</h1>
+
+        <div class="product-category">
+            Category: <strong>{{product.category.name}}</strong>
+        </div>
+
+        <div class="product-price">
+            ฿{{product.price}}
+        </div>
+
+        <div class="product-description">
+            {{product.description}}
+        </div>
+
+        <div class="product-stock">
+            {% if product.stock > 0 %}
+            <span style="color: green; font-weight: bold;">In Stock ({{product.stock}} available)</span>
+            {% else %}
+            <span style="color: red; font-weight: bold;">Out of Stock</span>
+            {% endif %}
+        </div>
+
+        {% if product.stock > 0 %}
+        <form method="POST" action="/cart/add">
+            <input type="hidden" name="productId" value="{{product.id}}">
+            <div style="margin: 20px 0;">
+                <label for="quantity">Quantity:</label>
+                <input type="number" name="quantity" id="quantity" value="1" min="1" max="{{product.stock}}" style="padding: 8px; width: 80px;">
+            </div>
+            <button type="submit" class="btn-add-cart"> Add to Cart</button>
+        </form>
+        {% endif %}
+    </div>
+</div>
+
+
+{% endblock content %}

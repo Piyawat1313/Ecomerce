@@ -1,0 +1,37 @@
+{% extends 'admin/base.html'%}
+
+{% block title %} Admin - Shipment {% endblock title %}
+
+{% block content %}
+
+<h1>รายการจัดส่ง</h1>
+<p>ทั้งหมด: {{ shipments|length }}</p>
+
+{% if shipments|length == 0 %}
+    <p>ยังไม่มีรายการจัดส่ง (ลองสั่งซื้อ 1 ออเดอร์ก่อน)</p>
+
+{% else %}
+    {% for s in shipments %}
+    <div style="border: 1px solid #ddd; padding: 15px; margin-bottom: 15px; border-radius: 8px;">
+        <p><strong>Order ID:</strong>{{ s.orderId }}</p>
+        <p><strong>ลูกค้า:</strong>{{ s.order.user.username }} ({{ s.order.user.name }})</p>
+        <p><strong>สถานะปัจจุบัน:</strong>{{ s.status }}</p>
+        <p><strong>เลขพัสดุ:</strong>{{ s.trackingNumber or '-' }}</p>
+
+        <form action="/shipment/{{ s.id }}/update" method="POST">
+            <label>สถานะใหม่</label>
+            <select name="status">
+                <option value="PREPARING" {% if s.status == 'PREPARING' %}selected{% endif %}>PREPARING</option>
+                <option value="SHIPPED" {% if s.status == 'SHIPPED' %}selected{% endif %} >SHIPPED</option>
+                <option value="DELIVERD" {% if s.status == 'DELIVERD' %}selected{% endif %}>DELIVERD</option>
+            </select>
+
+            <label>เลขพัสดุ</label>
+            <input type="text" name="trackingNumber" value="{{ s.trackingNumber or ''}}" placeholder="TH123456789">
+
+            <button type="submit">บันทึก</button>
+        </form>
+    </div>
+        {% endfor %}
+    {% endif %}
+{% endblock content %}
