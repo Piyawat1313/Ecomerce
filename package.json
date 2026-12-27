@@ -5,7 +5,8 @@
   "license": "MIT",
   "scripts": {
     "test": "jest",
-    "dev": "cross-env NODE_ENV=development nodemon"
+    "dev": "cross-env NODE_ENV=development nodemon", 
+    "test:db": "cross-env DATABASE_URL=postgresql://postgres:1234@localhost:5432/ecommerce_test prisma migrate deploy"
   },
   "devDependencies": {
     "@types/bcrypt": "^6.0.0",
