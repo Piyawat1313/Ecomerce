@@ -102,3 +102,28 @@ test("ปฎิเสธแล้ว อนุมัติไม่ได้ แ
     await expect(topups.approve(topup.id)).rejects.toThrow("already processed");
     expect(await getWallet(user.id)).toBe(0);
 });
+
+
+test("เงินไม่พอ ต้องซื้อไม่ได้และสต๊อกไม่ลด", async () => {
+    // Arrange
+    const user = await createUser(50);
+    const product = await createProduct(5);
+    await cart.addItem(user.id, product.id, 1);
+
+    await expect(orders.placeOrder(user.id)).rejects.toThrow(
+        "Insufficient balance",
+    );
+    expect(await getStock(product.id)).toBe(5);
+    expect(await getWallet(user.id)).toBe(50);
+});
+
+
+
+test("ตะกร้าว่าง ต้องสั่งซื้อไม่ได้", async () => {
+    const user = await createUser(50);
+
+    await expect(orders.placeOrder(user.id)).rejects.toThrow(
+        "Cart is empty",
+    )
+
+});
