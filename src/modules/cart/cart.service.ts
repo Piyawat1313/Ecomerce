@@ -17,6 +17,10 @@ export class CartService{
 
     // เพิ่มสินค้าเข้าตะกร้า
     public async addItem(userId: string, productId: string, quantity: number){
+
+        if (!Number.isInteger(quantity) || quantity < 1){
+            throw new Error("Quantity must be at least 1");
+        }
         let cart = await prisma.cart.findUnique({
             where: { userId }
         });

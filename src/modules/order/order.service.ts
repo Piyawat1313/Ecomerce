@@ -31,16 +31,14 @@ export class OrderService {
 
       // check stock ทุกชิ้น + ตัด stock
       for (const item of cart.items) {
-        if (item.quantity > item.product.stock) {
-          throw new Error(
-            `${item.product.name}: only ${item.product.stock} in stock`,
-          );
-        }
-
-        await tx.product.update({
-          where: { id: item.productId },
-          data: { stock: { decrement: item.quantity } },
+        const updated = await tx.product.updateMany({
+          where: {id: item.productId, stock: {gte: item.quantity}},
+          data: {stock: {decrement: item.quantity}},
         });
+
+        if(updated.count === 0){
+          throw new Error(`${item.product.name}: not enough stock`);
+        }
       }
 
       // สร้าง Order
@@ -73,10 +71,11 @@ export class OrderService {
 
 
       // หัก wallet
-      await tx.user.update({
-        where: { id: userId },
-        data: { wallet: { decrement: total } },
+      const paid = await tx.user.updateMany({
+        where: {id: userId, wallet: {gte: total} },
+        data: {wallet: {decrement: total} },
       });
+      if(paid.count === 0) throw new Error("Insufficient balance");
 
       //  บันทึก Transaction
       await tx.transaction.create({
@@ -89,9 +88,13 @@ export class OrderService {
       });
 
       // clear cart
-      await tx.cartItem.deleteMany({
-        where: { cartId: cart.id },
+      const claimed = await tx.cartItem.deleteMany({
+        where: {id: {in: cart.items.map((item) => item.id)} },
       });
+
+      if (claimed.count !== cart.items.length){
+        throw new Error("This cart has already been checked out");
+      }
 
       return order;
     });

@@ -29,9 +29,12 @@ export class AdminTopupService{
         if(!topup) throw new Error('Topup not found');
 
         // สถานะต้องเป็น Pending เท่านั้น
-        if(topup.status !== 'PENDING'){
-            throw new Error('Topup already processed');
-        }
+        const claimed = await tx.topup.updateMany({
+            where: {id: topupId, status: "PENDING"},
+            data: {status: "APPROVED"},
+        });
+
+        if (claimed.count === 0) throw new Error("Topup already processed");
 
 
         // เพิ่มเงินให้ user 
@@ -57,35 +60,29 @@ export class AdminTopupService{
 
         
         // change status is Approve
-            return tx.topup.update({
-                where: {id: topupId},
-                data: {status: 'APPROVED'},
-            });
+        return tx.topup.findUnique({where: {id: topupId}});
         });
     }
 
 
     // rejected topup
     public async reject(topupId: string){
-        // const topup = await prisma.topup.update({
-        //     where: {id: topupId},
-        //     data: {status: 'REJECT'},
-        // });
-
-        // return topup;
+        
         const topup = await prisma.topup.findUnique({
             where: {id: topupId },
         });
 
         if(!topup) throw new Error('Topup not found');
 
-        if(topup.status !== 'PENDING'){
-            throw new Error('Topup already processed');
-        }
+        const claimed = await prisma.topup.updateMany({
+            where: {id: topupId, status: "PENDING"},
+            data: {status: "REJECT"},
+        });
+
+        if (claimed.count === 0) throw new Error("Topup already processed");
 
         return prisma.topup.update({
-            where: {id: topupId},
-            data: { status: 'REJECT'},
+            where: {id: topupId}
         });
     }
 }
