@@ -81,8 +81,6 @@ export class AdminTopupService{
 
         if (claimed.count === 0) throw new Error("Topup already processed");
 
-        return prisma.topup.update({
-            where: {id: topupId}
-        });
+        return prisma.topup.findUnique({ where: { id: topupId } });
     }
 }

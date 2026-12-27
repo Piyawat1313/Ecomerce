@@ -5,4 +5,4 @@ logs
 uploads
 /src/generated/prisma
 
-postgressql-data/
+postgresql-data/
